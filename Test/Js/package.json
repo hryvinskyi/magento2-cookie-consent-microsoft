@@ -1,0 +1,17 @@
+{
+    "name": "@hryvinskyi/cookie-consent-microsoft-runtime-tests",
+    "description": "Type checks and Node tests of the Microsoft advertising and Clarity consent signal part.",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=22.15"
+    },
+    "scripts": {
+        "check": "node check.mjs",
+        "test": "node --test"
+    },
+    "devDependencies": {
+        "@types/node": "26.6.3",
+        "typescript": "7.0.2"
+    }
+}

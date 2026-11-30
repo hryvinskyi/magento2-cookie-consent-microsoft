@@ -1,0 +1,194 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- The Microsoft consent settings of a store view, read defensively -->
+    <preference for="Hryvinskyi\CookieConsentMicrosoft\Model\Config\MicrosoftSettingsInterface"
+                type="Hryvinskyi\CookieConsentMicrosoft\Model\Config\MicrosoftSettings"/>
+    <!-- The runtime part that tells Microsoft's tags the visitor's choice -->
+    <type name="Hryvinskyi\CookieConsent\Model\Runtime\PartPool">
+        <arguments>
+            <argument name="parts" xsi:type="array">
+                <item name="signal-microsoft" xsi:type="array">
+                    <item name="part" xsi:type="object">Hryvinskyi\CookieConsentMicrosoft\Model\Runtime\MicrosoftSignalPart</item>
+                    <item name="sortOrder" xsi:type="number">310</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- Microsoft's known cookies and storage keys -->
+    <type name="Hryvinskyi\CookieConsent\Model\Catalog\KnownTrackerSources">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="microsoft" xsi:type="object">Hryvinskyi\CookieConsentMicrosoft\Model\Catalog\MicrosoftTrackers</item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- The options a tag's own implementation and category settings add the shared setting to -->
+    <type name="Hryvinskyi\CookieConsentMicrosoft\Model\Config\Source\TagModes">
+        <arguments>
+            <argument name="modes" xsi:type="object">Hryvinskyi\CookieConsentMicrosoft\Model\Config\Source\Modes</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CookieConsentMicrosoft\Model\Config\Source\TagCategories">
+        <arguments>
+            <argument name="categories" xsi:type="object">Hryvinskyi\CookieConsent\Model\Config\Source\Categories</argument>
+        </arguments>
+    </type>
+    <!-- What the rules of each Microsoft tag do on a store view, in this module's words -->
+    <virtualType name="HryvinskyiCookieConsentMicrosoftUetRulesDescription"
+                 type="Hryvinskyi\CookieConsentMicrosoft\Model\Rule\MicrosoftRulesDescription">
+        <arguments>
+            <argument name="tag" xsi:type="string">uet</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="HryvinskyiCookieConsentMicrosoftClarityRulesDescription"
+                 type="Hryvinskyi\CookieConsentMicrosoft\Model\Rule\MicrosoftRulesDescription">
+        <arguments>
+            <argument name="tag" xsi:type="string">clarity</argument>
+        </arguments>
+    </virtualType>
+    <!-- The rules of each Microsoft tag, one source apiece -->
+    <virtualType name="HryvinskyiCookieConsentMicrosoftUetRules"
+                 type="Hryvinskyi\CookieConsentMicrosoft\Model\Rule\MicrosoftRules">
+        <arguments>
+            <argument name="tag" xsi:type="string">uet</argument>
+            <argument name="description" xsi:type="object">HryvinskyiCookieConsentMicrosoftUetRulesDescription</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="HryvinskyiCookieConsentMicrosoftClarityRules"
+                 type="Hryvinskyi\CookieConsentMicrosoft\Model\Rule\MicrosoftRules">
+        <arguments>
+            <argument name="tag" xsi:type="string">clarity</argument>
+            <argument name="description" xsi:type="object">HryvinskyiCookieConsentMicrosoftClarityRulesDescription</argument>
+        </arguments>
+    </virtualType>
+    <!-- Microsoft's blocking rules, in the implementation of consent mode that holds a tag back -->
+    <type name="Hryvinskyi\CookieConsent\Model\Rule\RuleCollector">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="microsoft_uet" xsi:type="object">HryvinskyiCookieConsentMicrosoftUetRules</item>
+                <item name="microsoft_clarity" xsi:type="object">HryvinskyiCookieConsentMicrosoftClarityRules</item>
+            </argument>
+        </arguments>
+    </type>
+    <!--
+        Microsoft's two rows in the consent wizard's Blocking step, one per tag. Each row's switch edits its tag's own
+        implementation (basic holds the tag back, advanced lets it load and consent mode tells it the choice) and its
+        select the tag's own category; while a tag's own setting holds none, the row shows the shared implementation
+        and the shared category. A row is read-only while the module or its tag is switched off. Declared in this
+        global di.xml: an area di.xml that names one of these arguments replaces the whole list.
+    -->
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingDescriptors">
+        <arguments>
+            <argument name="descriptors" xsi:type="array">
+                <item name="cookie_consent" xsi:type="array">
+                    <item name="microsoft_enabled" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/microsoft/enabled</item>
+                        <item name="kind" xsi:type="string">flag</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                    <item name="microsoft_uet_enabled" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/microsoft/uet_enabled</item>
+                        <item name="kind" xsi:type="string">flag</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                    <item name="microsoft_clarity_enabled" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/microsoft/clarity_enabled</item>
+                        <item name="kind" xsi:type="string">flag</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                    <item name="microsoft_mode" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/microsoft/mode</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                    <item name="microsoft_category" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/microsoft/basic_category</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                    <item name="microsoft_uet_mode" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/microsoft/uet_mode</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                    <item name="microsoft_uet_category" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/microsoft/uet_category</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                    <item name="microsoft_clarity_mode" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/microsoft/clarity_mode</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                    <item name="microsoft_clarity_category" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/microsoft/clarity_category</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="HryvinskyiCookieConsentMicrosoftUetWizardRow" type="Hryvinskyi\CookieConsent\Model\Wizard\ContributedRuleSwitch">
+        <arguments>
+            <argument name="source" xsi:type="string">microsoft_uet</argument>
+            <argument name="title" xsi:type="string" translate="true">Microsoft Advertising</argument>
+            <argument name="provider" xsi:type="string" translate="true">Microsoft</argument>
+            <argument name="kind" xsi:type="string">script</argument>
+            <argument name="addresses" xsi:type="array">
+                <item name="tag" xsi:type="string">bat.bing.com</item>
+            </argument>
+            <argument name="switchSetting" xsi:type="string">microsoft_uet_mode</argument>
+            <argument name="onValue" xsi:type="string">basic</argument>
+            <argument name="offValue" xsi:type="string">advanced</argument>
+            <argument name="categorySetting" xsi:type="string">microsoft_uet_category</argument>
+            <argument name="switchFallbackSetting" xsi:type="string">microsoft_mode</argument>
+            <argument name="categoryFallbackSetting" xsi:type="string">microsoft_category</argument>
+            <argument name="enabledSettings" xsi:type="array">
+                <item name="master" xsi:type="string">microsoft_enabled</item>
+                <item name="used" xsi:type="string">microsoft_uet_enabled</item>
+            </argument>
+            <argument name="offNote" xsi:type="string" translate="true">Loads on every page; consent mode tells it the choice</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="HryvinskyiCookieConsentMicrosoftClarityWizardRow" type="Hryvinskyi\CookieConsent\Model\Wizard\ContributedRuleSwitch">
+        <arguments>
+            <argument name="source" xsi:type="string">microsoft_clarity</argument>
+            <argument name="title" xsi:type="string" translate="true">Microsoft Clarity</argument>
+            <argument name="provider" xsi:type="string" translate="true">Microsoft</argument>
+            <argument name="kind" xsi:type="string">script</argument>
+            <argument name="addresses" xsi:type="array">
+                <item name="tag" xsi:type="string">www.clarity.ms</item>
+                <item name="library" xsi:type="string">scripts.clarity.ms</item>
+            </argument>
+            <argument name="switchSetting" xsi:type="string">microsoft_clarity_mode</argument>
+            <argument name="onValue" xsi:type="string">basic</argument>
+            <argument name="offValue" xsi:type="string">advanced</argument>
+            <argument name="categorySetting" xsi:type="string">microsoft_clarity_category</argument>
+            <argument name="switchFallbackSetting" xsi:type="string">microsoft_mode</argument>
+            <argument name="categoryFallbackSetting" xsi:type="string">microsoft_category</argument>
+            <argument name="enabledSettings" xsi:type="array">
+                <item name="master" xsi:type="string">microsoft_enabled</item>
+                <item name="used" xsi:type="string">microsoft_clarity_enabled</item>
+            </argument>
+            <argument name="offNote" xsi:type="string" translate="true">Loads on every page; consent mode tells it the choice</argument>
+        </arguments>
+    </virtualType>
+    <type name="Hryvinskyi\CookieConsent\Model\Wizard\ContributedRuleSwitches">
+        <arguments>
+            <argument name="rows" xsi:type="array">
+                <item name="microsoft_uet" xsi:type="object">HryvinskyiCookieConsentMicrosoftUetWizardRow</item>
+                <item name="microsoft_clarity" xsi:type="object">HryvinskyiCookieConsentMicrosoftClarityWizardRow</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

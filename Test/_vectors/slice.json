@@ -1,0 +1,102 @@
+{
+    "about": "The settings slice of the Microsoft consent part. Each case gives what a store has saved in the group hryvinskyi_cookie_consent/microsoft (a field that is not listed was never saved) and the slice the server prints for it. The server's tests build the slice from these settings; the browser's tests hand the slice to the part, which must accept it.",
+    "cases": [
+        {
+            "name": "the settings a store ships with",
+            "settings": {
+                "enabled": "1",
+                "uet_enabled": "1",
+                "clarity_enabled": "1",
+                "mode": "advanced",
+                "basic_category": "marketing",
+                "ad_storage_category": "marketing",
+                "analytics_storage_category": "statistics"
+            },
+            "slice": {
+                "uet": true,
+                "clarity": true,
+                "mapping": {
+                    "ad_storage": "marketing",
+                    "analytics_storage": "statistics"
+                }
+            }
+        },
+        {
+            "name": "a merchant's own choices, one of them a category the store does not have",
+            "settings": {
+                "enabled": "1",
+                "uet_enabled": "1",
+                "clarity_enabled": "0",
+                "mode": "basic",
+                "basic_category": "statistics",
+                "ad_storage_category": "advertising",
+                "analytics_storage_category": "necessary"
+            },
+            "slice": {
+                "uet": true,
+                "clarity": false,
+                "mapping": {
+                    "ad_storage": "advertising",
+                    "analytics_storage": "necessary"
+                }
+            }
+        },
+        {
+            "name": "both keys mapped to one category",
+            "settings": {
+                "enabled": "1",
+                "uet_enabled": "0",
+                "clarity_enabled": "1",
+                "mode": "advanced",
+                "ad_storage_category": "statistics",
+                "analytics_storage_category": "statistics"
+            },
+            "slice": {
+                "uet": false,
+                "clarity": true,
+                "mapping": {
+                    "ad_storage": "statistics",
+                    "analytics_storage": "statistics"
+                }
+            }
+        },
+        {
+            "name": "values no form checked, and fields never saved",
+            "settings": {
+                "enabled": "1",
+                "uet_enabled": "yes",
+                "mode": "strict",
+                "ad_storage_category": "Marketing!",
+                "analytics_storage_category": "  statistics  ",
+                "basic_category": "Marketing"
+            },
+            "slice": {
+                "uet": true,
+                "clarity": false,
+                "mapping": {
+                    "ad_storage": "marketing",
+                    "analytics_storage": "statistics"
+                }
+            }
+        },
+        {
+            "name": "neither tag used, which is a valid slice the part answers by registering nothing",
+            "settings": {
+                "enabled": "1",
+                "uet_enabled": "0",
+                "clarity_enabled": "0",
+                "mode": "basic",
+                "ad_storage_category": "marketing",
+                "analytics_storage_category": "statistics"
+            },
+            "slice": {
+                "uet": false,
+                "clarity": false,
+                "mapping": {
+                    "ad_storage": "marketing",
+                    "analytics_storage": "statistics"
+                }
+            }
+        }
+    ]
+}

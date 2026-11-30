@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="hryvinskyi_cookie_consent">
+            <group id="microsoft" translate="label comment" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Microsoft Consent</label>
+                <comment>Tells Microsoft's advertising tag (UET) and session-analytics tag (Clarity) what a visitor allowed. Each consent key is granted exactly when the visitor allows the category chosen for it; a key mapped to a category the store does not have is always denied.</comment>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enabled</label>
+                    <comment>Applies only where the store manages consent.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="uet_enabled" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Advertising tag (UET)</label>
+                    <comment>Whether the store uses Microsoft's advertising tag, which is then told the consent.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="clarity_enabled" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Session-analytics tag (Clarity)</label>
+                    <comment>Whether the store uses Microsoft's session-analytics tag, which is then told the consent.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="uet_mode" translate="label comment" type="select" sortOrder="22" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Advertising tag: implementation</label>
+                    <comment>"Same as Implementation" follows the shared setting below. Advanced: the tag loads with the page and adapts when the visitor decides. Basic: the storefront holds the tag back until its category is allowed.</comment>
+                    <source_model>Hryvinskyi\CookieConsentMicrosoft\Model\Config\Source\TagModes</source_model>
+                </field>
+                <field id="uet_category" translate="label comment" type="select" sortOrder="24" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Advertising tag: category that lets it load</label>
+                    <comment>Applies in the basic implementation: the tag's scripts wait until a visitor allows this category. "Same as the shared category" follows the shared setting below.</comment>
+                    <source_model>Hryvinskyi\CookieConsentMicrosoft\Model\Config\Source\TagCategories</source_model>
+                </field>
+                <field id="clarity_mode" translate="label comment" type="select" sortOrder="32" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Session-analytics tag: implementation</label>
+                    <comment>"Same as Implementation" follows the shared setting below. Advanced: the tag loads with the page and adapts when the visitor decides. Basic: the storefront holds the tag back until its category is allowed.</comment>
+                    <source_model>Hryvinskyi\CookieConsentMicrosoft\Model\Config\Source\TagModes</source_model>
+                </field>
+                <field id="clarity_category" translate="label comment" type="select" sortOrder="34" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Session-analytics tag: category that lets it load</label>
+                    <comment>Applies in the basic implementation: the tag's scripts wait until a visitor allows this category. "Same as the shared category" follows the shared setting below.</comment>
+                    <source_model>Hryvinskyi\CookieConsentMicrosoft\Model\Config\Source\TagCategories</source_model>
+                </field>
+                <field id="mode" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Implementation (both tags, unless set per tag)</label>
+                    <comment>Advanced: Microsoft's tags load with the page, start from the default consent and adapt when the visitor decides. Basic: the storefront holds Microsoft's tags back until their category is allowed; once they load, they are told the consent.</comment>
+                    <source_model>Hryvinskyi\CookieConsentMicrosoft\Model\Config\Source\Modes</source_model>
+                </field>
+                <field id="basic_category" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Category that lets the tags load (unless set per tag)</label>
+                    <comment>In the basic implementation, scripts from Microsoft's tag hosts wait until a visitor allows this category, for each tag that has no category of its own.</comment>
+                    <source_model>Hryvinskyi\CookieConsent\Model\Config\Source\Categories</source_model>
+                </field>
+                <field id="ad_storage_category" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Advertising storage (ad_storage)</label>
+                    <comment>Lets Microsoft's tags store data related to advertising, such as cookies.</comment>
+                    <source_model>Hryvinskyi\CookieConsent\Model\Config\Source\Categories</source_model>
+                </field>
+                <field id="analytics_storage_category" translate="label comment" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Analytics storage (analytics_storage)</label>
+                    <comment>Lets Microsoft's session-analytics tag store data related to analytics, such as the identifier of a visitor.</comment>
+                    <source_model>Hryvinskyi\CookieConsent\Model\Config\Source\Categories</source_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>
