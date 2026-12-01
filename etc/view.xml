@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<view xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:Config/etc/view.xsd">
+    <!--
+        Keeps the module's runtime part out of every theme's JavaScript bundles. The part's file is a classic script
+        that the consent runtime file already holds and that no RequireJS module asks for, so a bundle that held it
+        would only add its bytes to every page that loads bundles. Every theme's view configuration takes this item
+        in beside its own.
+    -->
+    <exclude>
+        <item type="directory">Hryvinskyi_CookieConsentMicrosoft::js/runtime</item>
+    </exclude>
+</view>

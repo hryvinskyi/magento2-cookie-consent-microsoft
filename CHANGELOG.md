@@ -5,6 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-01
+
+### Fixed
+- The part's file (`js/runtime/signal-microsoft.js`) is kept out of the platform's JavaScript bundles by the module's view configuration (`etc/view.xml`). The consent runtime holds the part already, so a page that loads the bundles downloaded it a second time.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added

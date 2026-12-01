@@ -11,7 +11,9 @@ namespace Hryvinskyi\CookieConsentMicrosoft\Test\Integration\Model;
 
 use Hryvinskyi\CookieConsent\Api\RuntimeScriptInterface;
 use Hryvinskyi\CookieConsentMicrosoft\Model\Config\MicrosoftSettings;
+use Hryvinskyi\CookieConsentMicrosoft\Model\Runtime\MicrosoftSignalPart;
 use Hryvinskyi\CookieConsentMicrosoft\Test\Integration\Fixture\CacheTypeSwitch;
+use Magento\Framework\View\ConfigInterface as ViewConfigInterface;
 use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use Magento\TestFramework\Fixture\AppArea;
@@ -23,6 +25,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * The part is in the container's part pool: a store's runtime script carries it while consent is managed and
  * Microsoft consent is on, in either implementation, and leaves it out while Microsoft consent is off
+ *
+ * The part's file stays out of the storefront theme's JavaScript bundles: the consent runtime file holds the part, so
+ * a bundled copy would only be downloaded a second time.
  *
  * The consent core's cache type is switched on and emptied for each test and put back as it was, emptied again,
  * and each test assembles through an assembler of its own.
@@ -71,6 +76,25 @@ class MicrosoftSignalPartTest extends TestCase
 
         self::assertNotSame('', $script, 'The runtime is assembled without the part.');
         self::assertDoesNotMatchRegularExpression(self::PART, $script);
+    }
+
+    /**
+     * The storefront theme's view configuration, which the platform's bundler reads, has an exclusion that covers
+     * the part's file, as a file or through a directory that holds it
+     */
+    public function testThePartsFileIsKeptOutOfTheStorefrontThemesJavaScriptBundles(): void
+    {
+        $themes = Bootstrap::getObjectManager()->get(ViewConfigInterface::class);
+        self::assertInstanceOf(ViewConfigInterface::class, $themes);
+        $view = $themes->getViewConfig();
+        $fileId = MicrosoftSignalPart::FILE_ID;
+
+        $excluded = in_array($fileId, $view->getExcludedFiles(), true);
+        foreach ($view->getExcludedDir() as $directory) {
+            $excluded = $excluded || (is_string($directory) && str_starts_with($fileId, $directory . '/'));
+        }
+
+        self::assertTrue($excluded, 'No bundle exclusion of the storefront theme covers ' . $fileId . '.');
     }
 
     /**
